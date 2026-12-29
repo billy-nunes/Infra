@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b6e82">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Infra">
+<title>Infrastructure roadmap trainer</title>
+<meta name="claude:search" content="A training app for moving from IT support into infrastructure work. It covers seven areas with key points, practice incidents to diagnose, hands-on lab tasks and progress tracking. Also a study tracker or troubleshooting simulator.">
+<style>
+:root{--bg:#f4f6f7;--card:#fff;--ink:#14232b;--mute:#566972;--line:#d5dee2;--acc:#0b6e82;--ok:#1f7a45;--bad:#b3372f;--f:"IBM Plex Sans",system-ui,sans-serif;--m:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171b;--card:#172329;--ink:#e6eef1;--mute:#97abb4;--line:#2b3c44;--acc:#55c2d8;--ok:#62c98d;--bad:#f0877d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171b;--card:#172329;--ink:#e6eef1;--mute:#97abb4;--line:#2b3c44;--acc:#55c2d8;--ok:#62c98d;--bad:#f0877d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f)}
+main{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.2rem;margin:8px 0}h3{font-size:1rem;margin:0 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:block;width:100%;margin:8px 0}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;text-align:center}
+.tabs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+pre{font:13px/1.45 var(--m);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+label{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}label input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+ul{margin:0;padding-left:18px}li{margin-bottom:6px}
+.ok{border-color:var(--ok)}.bad{border-color:var(--bad)}
+textarea{width:100%;font:12px var(--m);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;text-align:center;font-size:.85rem;padding:12px 2px}
+nav button[aria-current="page"]{color:var(--acc);font-weight:700}
+.go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600;text-align:center}
+.term{background:#0f171b;color:#e6eef1;min-height:120px;max-height:320px;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.grid button{overflow-wrap:anywhere}
+input[type=text]{width:100%;font:16px var(--m);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{font-size:16px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" aria-label="Sections"></nav>
+<script>
+const A=[
+{id:"net",name:"Networking",handles:"Store connectivity, SD-WAN, routing, switches",
+learn:["Troubleshoot bottom-up: link, IP address, gateway, DNS, application.","DHCP hands out address, mask, gateway and DNS. A 169.254.x.x address means no lease arrived.","A VLAN splits one switch into separate networks. Traffic between them needs a router.","/24 gives 254 usable hosts; /26 gives 62. Practise subnetting until it is quick."],
+lab:["Draw your home network: every device, its IP, gateway and DNS server.","In Cisco Packet Tracer, build two VLANs and route between them.","Capture a DHCP exchange in Wireshark and name all four messages."],
+inc:[["Till offline","One till at a store cannot take payments. The others are fine.",[["ipconfig /all","IPv4 Address: 169.254.18.7\nDefault Gateway: (blank)"],["Switch port","Port 12: connected, access VLAN 99\nOther tills: VLAN 20"],["ping 8.8.8.8","PING: transmit failed. General failure."]],["Faulty network card","Switch port is in the wrong VLAN","ISP outage","DNS server down"],1,"The link is up but the port sits in VLAN 99, where this till gets no DHCP lease. Move the port to VLAN 20 and renew the lease."],
+["New devices get no address","Devices joining the store Wi-Fi this morning cannot connect. Devices already on it work.",[["DHCP scope","Scope 10.20.30.0/26\nLeases in use: 62 of 62"],["Lease time","8 days"],["ping gateway (working device)","Reply from 10.20.30.1: time=2ms"]],["Scope is exhausted","Gateway failure","Wrong Wi-Fi password","Broken switch"],0,"All 62 usable addresses are leased. Shorten the lease time, clear stale leases or plan a larger subnet."]]},
+{id:"id",name:"Identity",handles:"Authentication and access (Entra ID, Group Policy)",
+learn:["Authentication proves who you are. Authorisation decides what you can open.","Group Policy applies in order: local, site, domain, OU. Later settings usually win.","In hybrid identity, objects made in AD sync to Entra ID. Fix them at the source.","Entra sign-in logs show the error and which Conditional Access policy applied."],
+lab:["Build a domain controller with a Windows Server evaluation VM and join one client.","Create a GPO that maps a drive for one group, then confirm it with gpresult /r.","Write a PowerShell script that disables a test leaver and removes their groups."],
+inc:[["Policy not applying","A user moved to the Buying team does not get the team's mapped drive.",[["gpresult /r","Applied GPOs: Default Domain Policy\nUser DN: CN=Sam,OU=Retail,DC=lab,DC=local"],["GPO link","Buying-Drives is linked to OU=Buying"],["ping dc01","Reply: time=1ms"]],["Domain controller is down","User object is still in the Retail OU","Drive server is offline","Password expired"],1,"The GPO is linked to OU=Buying but the account is still in Retail. Move the object, then have the user sign in again."],
+["Blocked sign-in","A user can sign in at head office but is refused from home. Password is correct.",[["Entra sign-in log","Error 53003: access blocked by Conditional Access"],["Policy tab","Require compliant device: not satisfied"],["Device","Personal laptop, not enrolled"]],["Wrong password","Account locked","Conditional Access requires a compliant device","MFA server outage"],2,"The policy is doing its job. Use a managed device. Do not exclude the user from the policy to make the ticket go away."]]},
+{id:"srv",name:"Servers",handles:"File servers, shared resources, infrastructure services",
+learn:["Share and NTFS permissions both apply over the network; the more restrictive result wins.","Grant access to groups, never to individual users.","New group membership reaches the user's token at their next sign-in.","First checks on a sick server: disk space, services, event logs, recent changes."],
+lab:["Create a file share with a read group and a modify group, and test both.","Fill a test volume, see what breaks, then set a quota or alert.","Back up a folder, delete it and restore it. Time the restore."],
+inc:[["Access denied","A user was added to the Finance group 10 minutes ago and still cannot open the share.",[["whoami /groups","LAB\\Domain Users\n(no Finance group listed)"],["AD membership","Sam is a member of GG-Finance"],["Folder ACL","GG-Finance: Modify"]],["NTFS permissions are wrong","Sign-in token is out of date","File server is down","DNS failure"],1,"AD is correct but the session token predates the change. Sign out and back in."],
+["Nobody can save","Users can open files on the shared drive but saving fails.",[["Get-Volume","D: Size 500 GB, SizeRemaining 0 B"],["Share permissions","Unchanged"],["Services","LanmanServer: Running"]],["Permissions changed","Volume is full","Server service stopped","Network fault"],1,"The data volume is full. Free or extend space, then find what grew and add an alert."]]},
+{id:"aws",name:"Cloud (AWS)",handles:"AWS connectivity and cloud-hosted services",
+learn:["A VPC is your private network; subnets sit inside one availability zone each.","Security groups are stateful and only allow. Network ACLs are stateless and can deny.","A public subnet has a route to an internet gateway.","Use IAM roles for services instead of stored access keys."],
+lab:["Set a budget alert before creating anything.","Build a VPC with a public and a private subnet by hand, then delete it.","Host a web page on EC2 and allow SSH only from your own IP."],
+inc:[["Site timing out","An internal web app on EC2 stopped loading after yesterday's change.",[["Instance status","Running, 2/2 checks passed"],["curl on the server","HTTP/1.1 200 OK"],["Security group inbound","22 from office IP\n(no rule for 443)"]],["Instance has crashed","Application bug","Security group no longer allows 443","DNS record deleted"],2,"The app answers locally, so the block is on the way in. Restore the 443 rule, limited to the sources that need it."],
+["No updates from private server","A server in a private subnet cannot download updates.",[["Route table","10.0.0.0/16 local\n(no 0.0.0.0/0 route)"],["Security group outbound","All traffic allowed"],["DNS lookup","Resolves correctly"]],["No default route to a NAT gateway","Security group blocks it","DNS is broken","Instance too small"],0,"Private subnets need a route to a NAT gateway for outbound internet access. NAT gateways are billed, so remove lab ones."]]},
+{id:"az",name:"Azure and AVD",handles:"Azure Virtual Desktop and cloud resources",
+learn:["The hierarchy is management group, subscription, resource group, resource.","RBAC assigns a role to someone at a scope, and it inherits downwards.","AVD: a host pool holds session hosts; application groups decide who sees what; workspaces publish them.","FSLogix keeps user profiles on a share so they follow the user between hosts."],
+lab:["Set a budget alert, then create and delete a resource group with one VM.","Give a test user Reader on a resource group and confirm what they cannot do.","Draw an AVD deployment from memory, then check it against Microsoft Learn."],
+inc:[["Empty workspace","A new starter opens the AVD client and sees no desktops.",[["Host pool","3 session hosts: Available"],["Application group assignments","GG-AVD-Users"],["User's groups","Domain Users only"]],["Session hosts are down","User is not assigned to the application group","FSLogix is corrupt","Home broadband fault"],1,"Healthy hosts, but the user is not in the assigned group. Add them and fix the joiner process so it happens every time."],
+["Cannot connect on Monday","Several users see a 'no available resources' message when connecting.",[["Session hosts","host-0: Available (10/10 sessions)\nhost-1: Shutdown\nhost-2: Shutdown"],["Assignments","Correct"],["Scaling plan","Disabled"]],["Licensing fault","No session capacity left","Users removed from group","VPN down"],1,"The only running host is at its limit. Start the other hosts, then find out why the scaling plan is disabled."]]},
+{id:"vpn",name:"VPN and Zero Trust",handles:"Cloudflare WARP and remote connectivity",
+learn:["A tunnel encrypts traffic between your device and the far network.","Split tunnelling decides which traffic goes through the tunnel.","Zero Trust checks identity and device for each app instead of trusting the network.","If an IP works but the name does not, look at DNS."],
+lab:["Set up Cloudflare Zero Trust with WARP on your own device (check the free tier first).","Publish a home lab web page through a Cloudflare Tunnel behind a login rule.","Compare route print and nslookup with the VPN on and off."],
+inc:[["Names fail on VPN","A home worker is connected to WARP but cannot open the intranet by name.",[["warp-cli status","Status update: Connected"],["ping 10.1.0.25","Reply: time=24ms"],["nslookup intranet.corp.local","Non-existent domain (public resolver)"]],["Tunnel is down","Internal domain is not sent to internal DNS","Intranet server is down","Wrong password"],1,"The tunnel and route work. The internal suffix needs to resolve through internal DNS, which WARP handles with Local Domain Fallback."],
+["One subnet unreachable","On WARP, a user reaches most systems but not anything in 192.168.50.0/24. It works in the office.",[["warp-cli status","Status update: Connected"],["Split tunnel (exclude mode)","192.168.0.0/16 excluded"],["Home network","192.168.1.0/24"]],["Server firewall","Traffic for that range is excluded from the tunnel","Expired certificate","DNS"],1,"The exclude list covers the company subnet, so traffic goes to the home network. Narrow the exclusion with whoever owns the policy."]]},
+{id:"mon",name:"Monitoring",handles:"Outages, latency, packet loss, connectivity alerts",
+learn:["Latency is delay, jitter is variation in delay, loss is packets that never arrive.","Scope first: one device, one site or everywhere?","An alert should say what is broken, since when and who is affected.","Compare with a normal baseline before calling a number bad."],
+lab:["Run Uptime Kuma or Grafana and monitor your router and two websites.","Use pathping or mtr and explain what each hop shows.","Write a short incident update a store manager would understand."],
+inc:[["Slow store","A store says card payments are slow. No other store reports it.",[["Uplink graph","Loss 0% until 12:00, then 9%\nLatency 18ms to 140ms"],["Usage","WAN at 98% since 12:00"],["Top client","Back-office PC uploading, 92% of traffic"]],["Payment provider outage","One device is saturating the store's link","Switch failure","DNS outage"],1,"One upload fills the link. Stop or rate-limit it, then add a traffic shaping rule that protects payments."],
+["Site shows offline","The dashboard shows a whole store offline at 07:10.",[["Last seen","All devices: 06:52"],["Provider status page","No reported faults"],["Phone call to store","Power cut in the unit since before 7"]],["Meraki fault","ISP outage","Loss of power at site","Bad config push"],2,"Everything dropped together and the store confirms no power. Ring the site early; it often saves an hour."]]}
+];
+const area=id=>A.find(a=>a.id===id);
+// extra AWS and Azure content (appended, so earlier progress keeps its keys)
+area("aws").learn.push("IAM: users and roles get policies. An explicit deny always beats an allow.","S3 stores objects in buckets. Keep Block Public Access on unless there is a clear reason.","Route 53 is DNS. CloudWatch holds metrics, logs and alarms. CloudTrail records who did what.","Site-to-Site VPN or Direct Connect links AWS to your own network. VPC peering is not transitive.");
+area("az").learn.push("A VNet is your private network. Network security groups filter traffic by priority; the lowest number is checked first.","VNet peering links two VNets and is not transitive by default.","Azure RBAC controls Azure resources. Entra roles control the directory. They are separate.","Azure Monitor collects metrics and logs; the Activity log shows who changed what.");
+area("aws").inc.push(["Access denied to S3","A script on EC2 stopped uploading reports this morning.",[["aws sts get-caller-identity","Arn: assumed-role/report-role"],["script log","PutObject: AccessDenied"],["role policy","Allow s3:GetObject, s3:ListBucket"]],["Bucket was deleted","Role has no s3:PutObject permission","No internet access","Disk full"],1,"The role can read but not write. Add s3:PutObject for that bucket only."],
+["Name points to old server","After a migration some users still reach the old web server.",[["nslookup app","10.0.1.15 (old server)"],["Route 53 record","A 10.0.2.20, TTL 86400"],["new server","HTTP 200 OK"]],["New server is down","Cached DNS answer has not expired","Security group","Wrong subnet"],1,"The record is right but resolvers hold the old answer for up to a day. Lower the TTL before the next migration."]);
+area("az").inc.push(["VM unreachable","RDP to a jump VM stopped working after a rule change.",[["az vm get-instance-view","PowerState/running"],["NSG rules","100 Deny Any Any\n300 Allow TCP 3389 from office"],["guest health","Ready"]],["VM is stopped","Deny rule is evaluated before the allow","Licence expired","DNS"],1,"Priority 100 beats 300, so the deny wins. Move the allow above it, limited to the office range."],
+["Slow AVD sign-in","One user gets a temporary profile and settings vanish.",[["FSLogix log","VHD is locked by another process"],["user sessions","Disconnected session on host-1\nNew session on host-2"],["file share","Online, 40% free"]],["Share is full","Profile disk is still held by an old session","User lacks licence","Network outage"],1,"The old session still holds the profile disk. Sign that session out, then set disconnect time limits."]);
+const areaQ={
+net:[["Show the route a packet takes (Windows)","tracert"],["Protocol that maps an IP address to a MAC address","ARP"],["Port for DNS","53"]],
+id:[["Command showing Entra join state","dsregcmd /status"],["Port for LDAPS","636"],["Protocol AD uses by default to authenticate","Kerberos"]],
+srv:[["Port for SMB file sharing","445"],["Command to force a Group Policy refresh","gpupdate /force"],["Port for RDP","3389"]],
+aws:[["AWS service that records who made an API call","CloudTrail"],["Stateless subnet-level filter in a VPC","Network ACL"],["AWS DNS service","Route 53"],["What a private subnet uses for outbound internet","NAT gateway"],["How EC2 should get AWS permissions","IAM role"]],
+az:[["Azure filter for subnet or network card traffic","Network security group"],["AVD object that groups session hosts","Host pool"],["Tool that roams AVD user profiles","FSLogix"],["Azure log of who changed a resource","Activity log"],["Level directly above a resource group","Subscription"]],
+vpn:[["Cloudflare command line for the WARP client","warp-cli"],["Sending only some traffic through a VPN","Split tunnelling"],["Trust model that verifies every request","Zero Trust"]],
+mon:[["Variation in packet delay","Jitter"],["Port for SNMP polling","161"],["Tool combining ping and tracert (Windows)","pathping"]]};
+// labs: [area, task, what to paste, pattern, question, model answer, CV line]
+const LABS={
+net:[["ipconfig /all from your PC",/gateway/i,"Why does a PC need a default gateway?","It is where traffic for other subnets is sent. Without it only the local subnet is reachable.","Documented a network's addressing, gateway and DNS."],["A ping from PC1 to PC2 on the other VLAN",/ttl=127/i,"Why did TTL drop by one?","The packet crossed one router, and each router reduces TTL by one.","Built and tested inter-VLAN routing in Packet Tracer."],["The DHCP messages from your capture",/discover[\s\S]*offer[\s\S]*request[\s\S]*ack/i,"What happens in each DHCP step?","Discover finds a server, Offer proposes an address, Request accepts it, Acknowledge confirms the lease.","Analysed a DHCP exchange in Wireshark."]],
+id:[["Get-ADDomain output, or the client's dsregcmd / whoami result",/(dc=|domain|\\)/i,"What does a domain controller do?","It stores the directory and authenticates users and computers.","Built an Active Directory domain and joined a client."],["gpresult /r from the client",/applied group policy|applied gpo/i,"Why might a GPO not apply?","Wrong OU, security or WMI filtering, a blocked or disabled link, or no refresh or sign-in yet.","Deployed and verified a Group Policy drive mapping."],["Your leaver script",/disable-adaccount[\s\S]*remove-adgroupmember|remove-adgroupmember[\s\S]*disable-adaccount/i,"Why disable before deleting?","Access stops at once while the account, mailbox links and audit trail can still be recovered.","Automated account disablement and group removal in PowerShell."]],
+srv:[["Get-SmbShareAccess output",/(read|change|full)/i,"Share says Full, NTFS says Read. What can the user do?","Read only, because the more restrictive result wins over the network.","Configured group-based share and NTFS permissions."],["Get-Volume or quota output",/(sizeremaining|quota|gb)/i,"What should alert before a disk fills?","A free-space threshold with enough warning time, plus growth over time.","Added capacity monitoring after testing a full volume."],["Your restore notes, including the time taken",/(min|sec|restor)/i,"Why test restores?","A backup is only proven when the data comes back within an acceptable time.","Performed and timed a backup restore."]],
+aws:[["aws budgets describe-budgets output",/budget/i,"Does a budget alert stop spending?","No. It only warns you. You still have to stop or delete resources.","Set up AWS cost alerting."],["aws ec2 describe-subnets or describe-route-tables output",/(subnet-|igw-|rtb-)/i,"What makes a subnet public?","Its route table sends 0.0.0.0/0 to an internet gateway. Instances also need a public IP.","Built a VPC with public and private subnets."],["curl -I of your page",/http\/[\d.]+ 200/i,"Why limit SSH to your own IP?","It stops the rest of the internet trying to log in.","Hosted a web page on EC2 with restricted access."],["Output showing an EC2 role in use (aws sts get-caller-identity)",/assumed-role/i,"Why a role and not access keys?","A role gives short-lived credentials automatically, so there is nothing stored to leak.","Granted EC2 least-privilege S3 access with an IAM role."],["Output of describe-alarms for a CPU alarm",/(alarm|cloudwatch)/i,"CloudWatch or CloudTrail for 'who deleted it'?","CloudTrail records API calls. CloudWatch is metrics, logs and alarms.","Created CloudWatch alarms for an EC2 instance."]],
+az:[["az vm show or az group show output",/(resourcegroup|\/subscriptions\/|location)/i,"Does shutting down inside Windows stop compute charges?","No. The VM must be stopped (deallocated) in Azure. Disks still cost money.","Deployed and removed Azure resources with cost controls."],["az role assignment list output",/reader/i,"What can a Reader not do?","Change, create or delete anything, or assign access to others.","Applied and tested Azure RBAC at resource group scope."],["Your AVD diagram written as a list",/host pool[\s\S]*application group|application group[\s\S]*host pool/i,"How does a user end up seeing a desktop?","They are assigned to an application group, which belongs to a host pool and is published in a workspace.","Mapped an Azure Virtual Desktop deployment."],["az network nsg rule list output",/(priority|allow|deny)/i,"Which NSG rule wins?","The matching rule with the lowest priority number.","Configured and tested network security group rules."],["az network vnet peering list output",/connected/i,"A peers with B, and B with C. Can A reach C?","Not by default. Peering is not transitive.","Connected two Azure virtual networks with peering."]],
+vpn:[["warp-cli status",/connected/i,"What does Zero Trust change compared with a classic VPN?","Each app is granted on identity and device checks, not on being inside the network.","Configured Cloudflare WARP with Zero Trust."],["cloudflared tunnel list or info output",/(tunnel|connector)/i,"Why is no inbound port needed?","The connector dials out to Cloudflare and traffic returns over that connection.","Published a service through a Cloudflare Tunnel with access control."],["nslookup with the VPN on",/server:/i,"IP works, name fails. Where do you look?","Which resolver is answering, then internal domain settings and search suffixes.","Diagnosed DNS and routing behaviour over VPN."]],
+mon:[["Your monitor list or status export",/(up|http|ping)/i,"What makes a good alert?","It is actionable and says what broke, since when and who is affected.","Deployed uptime monitoring with alerting."],["pathping or mtr output",/(hop|loss|ms)/i,"Loss at one middle hop only. Problem?","Usually not if later hops are clean; routers often deprioritise replies to themselves.","Used path tools to locate packet loss."],["Your incident update",/(next update|impact|affect)/i,"What goes in a first update?","Impact, start time, what you are doing and when you will update next.","Wrote plain-English incident updates."]]};
+area("aws").lab.push("Give an EC2 instance a role that can use one S3 bucket.","Create a CloudWatch CPU alarm, then trigger it.");
+area("az").lab.push("Write NSG rules that allow RDP from your IP only, then test.","Peer two VNets and ping across them.");
+const ASK={net:"A till has a 169.254 address. Talk me through it.",id:"A user is blocked from home but not in the office. What do you check?",srv:"A user cannot open a share. What do you check, in order?",aws:"An EC2 website stopped loading. Talk me through it.",az:"A user sees no desktops in AVD. What do you check?",vpn:"On VPN, an IP works but the name does not. Why?",mon:"One store says everything is slow. What do you do?"};
+const KEY="infra-roadmap-v1";
+let S={done:{}};
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const fill=p=>({done:{},miss:[],proof:{},advert:"",streak:0,last:"",...p});S=fill(S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const $=id=>document.getElementById(id);
+let V={tab:"today",a:"net",q:null,picked:null,n:0,inc:null,lab:null,msg:""};
+const labKeys=a=>a.lab.map((_,i)=>a.id+"-l"+i),incKeys=a=>a.inc.map((_,i)=>a.id+"-i"+i);
+const frac=k=>k.filter(x=>S.done[x]).length/k.length;
+const score=a=>Math.round(60*frac(labKeys(a))+40*frac(incKeys(a)));
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const btn=(d,t,c="row")=>`<button class="${c}" ${d}>${t}</button>`;
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function newQ(){
+ const all=Object.values(areaQ).flat();
+ let q,why="";
+ if(S.miss.length&&rnd(3)==0){const t=S.miss[rnd(S.miss.length)];q=all.find(x=>x[0]===t)}
+ if(!q&&rnd(3)==0){const p=24+rnd(7),h=2**(32-p)-2;
+  q=[`Usable hosts in a /${p} subnet`,String(h)];why=`/${p} leaves ${32-p} host bits: ${h+2} addresses, minus network and broadcast. (AWS and Azure reserve 5 per subnet.)`;
+  V.q={t:q[0],a:q[1],why,o:shuffle([h,h+2,h*2+2,Math.max(h/2-1,0)].map(String))};V.picked=null;return}
+ q=q||all[rnd(all.length)];
+ const pool=all.filter(x=>x[1]!==q[1]&&/^\d+$/.test(x[1])===/^\d+$/.test(q[1])).map(x=>x[1]);
+ V.q={t:q[0],a:q[1],why,o:shuffle([q[1],...shuffle([...new Set(pool)]).slice(0,3)])};V.picked=null}
+function startInc(id,i){V.tab="practise";V.a=id;V.inc={i,log:[],pick:null,t:Date.now()}}
+const nextOf=keys=>{for(const a of A){const i=keys(a).findIndex(k=>!S.done[k]);if(i>=0)return[a,i]}};
+function today(){
+ const i=nextOf(incKeys),l=nextOf(labKeys);
+ return `<h1>Today, 45 min</h1><p class="mute">${S.streak?S.streak+" day drill streak":"Start a streak with today's drill"}</p><div class="card">
+${btn('data-go="drill"',"<b>5 min</b> · Daily drill")}
+${i?btn(`data-inc="${i[0].id}:${i[1]}"`,`<b>15 min</b> · Incident: ${i[0].inc[i[1]][0]}`):"<p>All incidents solved.</p>"}
+${l?btn(`data-lab="${l[0].id}:${l[1]}"`,`<b>25 min</b> · Lab: ${l[0].lab[l[1]]}`):"<p>All labs proven.</p>"}</div>
+<h2>Job readiness</h2><p class="mute">Labs count 60%, incidents 40%.</p>${A.map(a=>`<div class="card">${a.name} <b style="float:right">${score(a)}%</b>${bar(score(a))}</div>`).join("")}`}
+const chips=()=>`<div class="grid">${A.map(a=>btn(`data-area="${a.id}" aria-pressed="${V.a==a.id}"`,a.name,V.a==a.id?"go":"")).join("")}</div>`;
+function learn(){const a=area(V.a);return `<h1>Knowledge base</h1>${chips()}<div class="card"><h3>${a.name}</h3><ul>${a.learn.map(x=>`<li>${x}</li>`).join("")}</ul></div>`}
+function practise(){
+ if(V.inc){const a=area(V.a),c=V.inc,[t,tk,checks,opts,right,why]=a.inc[c.i];
+  return `${btn('data-back="1"',"← Practise","")}<p class="mute">${a.name} incident · <span id="clock"></span></p><h2>${t}</h2><div class="card">${tk}</div>
+<pre class="term" id="term">${c.log.length?c.log.map(x=>esc(x)).join("\n\n"):"Tap or type a check below."}</pre>
+<input type="text" id="cmd" aria-label="Command" placeholder="type a command, then Enter" autocapitalize="off" autocomplete="off">
+<div class="grid">${checks.map((x,i)=>btn(`data-run="${i}"`,esc(x[0]),"")).join("")}</div><h3>What is the cause?</h3>
+${opts.map((o,i)=>btn(`data-cause="${i}"`,o+(c.pick===i?(i==right?" ✓":" ✗"):""),"row "+(c.pick===i?(i==right?"ok":"bad"):""))).join("")}${c.pick===right?`<div class="card ok">${why}</div>`:""}`}
+ if(!V.q)newQ();const q=V.q;
+ return `<h1>Practise</h1><div class="card" id="drill"><p class="mute">Daily drill · ${V.n} answered · ${S.miss.length} to revisit</p><h3>${q.t}</h3><div class="grid">${q.o.map(o=>btn(`data-ans="${esc(o)}"`,esc(o)+(V.picked!==null&&o===q.a?" ✓":V.picked===o?" ✗":""),V.picked!==null&&o===q.a?"ok":V.picked===o?"bad":"")).join("")}</div>${V.picked!==null?`<p>${q.why||"Answer: "+esc(q.a)}</p>${btn('data-nextq="1"',"Next question","row go")}`:""}</div>
+<h2>Terminal incidents</h2>${chips()}${area(V.a).inc.map((x,i)=>btn(`data-inc="${V.a}:${i}"`,x[0]+(S.done[V.a+"-i"+i]?" ✓":""))).join("")}`}
+function labs(){
+ if(V.lab!==null){const a=area(V.a),i=V.lab,k=a.id+"-l"+i,[want,,q,model]=LABS[a.id][i],p=S.proof[k]||{};
+  return `${btn('data-back="1"',"← Labs","")}<h2>${a.lab[i]}</h2><p class="mute">Use your own lab or accounts, not work systems.</p>
+<div class="card"><h3>1. Prove it</h3><p>Paste: ${want}. Remove any secrets or account IDs.</p><textarea id="out" rows="5" aria-label="Lab output">${esc(p.out||"")}</textarea>${btn('data-check="1"',"Check output","row go")}<p>${p.ok?"✓ Output looks right":V.msg}</p></div>
+<div class="card"><h3>2. Explain it</h3><p>${q}</p><textarea id="why" rows="4" aria-label="Your explanation">${esc(p.why||"")}</textarea>${btn('data-model="1"',"Compare with model answer")}${p.seen?`<p><b>Model:</b> ${model}</p>${btn('data-mine="1"',S.done[k]?"Lab complete ✓":"Mine covers it, mark complete","row go")}<p class="mute">${p.ok?"":"Pass the output check first."}</p>`:""}</div>`}
+ return `<h1>Labs</h1><p class="mute">Cloud labs can cost money. Set a budget alert first and delete resources after.</p>${chips()}${area(V.a).lab.map((x,i)=>btn(`data-lab="${V.a}:${i}"`,x+(S.done[V.a+"-l"+i]?" ✓":""))).join("")}`}
+const WORDS={net:/\b(tcp\/ip|vlan|dns|dhcp|routing|switch|sd-wan|subnet)/i,id:/(entra|active directory|group policy|conditional access|mfa)/i,srv:/(windows server|file server|powershell|backup)/i,aws:/\b(aws|amazon web services|ec2|vpc|s3|cloudwatch)\b/i,az:/(azure|\bavd\b|virtual desktop|fslogix)/i,vpn:/(vpn|zero trust|cloudflare|warp)/i,mon:/(monitoring|meraki|latency|packet loss|grafana|alert)/i};
+function evidence(){
+ const cv=A.flatMap(a=>a.lab.map((_,i)=>S.proof[a.id+"-l"+i]?.ok&&S.done[a.id+"-l"+i]?LABS[a.id][i][4]:null)).filter(Boolean);
+ const hit=A.filter(a=>WORDS[a.id].test(S.advert)),a=area(V.a);
+ return `<h1>Evidence</h1><div class="card"><h3>CV lines you have earned</h3>${cv.length?`<ul>${cv.map(x=>`<li>${x}</li>`).join("")}</ul>${btn('data-copy="1"',"Copy CV lines","row go")}<p>${V.msg}</p>`:"<p class='mute'>Prove a lab and its CV line appears here.</p>"}</div>
+<div class="card"><h3>Job advert check</h3><textarea id="advert" rows="4" aria-label="Job advert" placeholder="Paste a job advert">${esc(S.advert)}</textarea>${btn('data-advert="1"',"Find my gaps","row go")}${S.advert?(hit.length?`<ul>${hit.map(x=>`<li>${x.name}: ${score(x)}% ready</li>`).join("")}</ul>`:"<p>No matching skills found.</p>"):""}<p class="mute">Keyword matching only. Read the advert yourself too.</p></div>
+<h2>Interview practice</h2>${chips()}<div class="card"><p><b>${ASK[a.id]}</b></p><p class="mute">Answer out loud in two minutes: scope, checks, cause, fix, prevention. Then compare.</p><details><summary>What a good answer covers</summary><ul>${a.inc[0]?`<li>${a.inc[0][5]}</li>`:""}${a.learn.slice(0,2).map(x=>`<li>${x}</li>`).join("")}</ul></details></div>
+<div class="card"><h3>Backup</h3><textarea id="code" rows="2" aria-label="Progress code">${esc(JSON.stringify(S))}</textarea>${btn('data-load="1"',"Load pasted code")}</div>`}
+const PAGES={today,learn,practise,labs,evidence};
+function draw(){
+ $("app").innerHTML=PAGES[V.tab]();
+ $("nav").innerHTML=[["today","Today"],["learn","Learn"],["practise","Practise"],["labs","Labs"],["evidence","Evidence"]].map(([k,n])=>`<button data-tab="${k}" ${V.tab==k?'aria-current="page"':""}>${n}</button>`).join("");
+ const t=$("term");if(t)t.scrollTop=t.scrollHeight;tick()}
+function tick(){const c=$("clock");if(c&&V.inc){const s=Math.max(0,900-Math.floor((Date.now()-V.inc.t)/1000));c.textContent=s?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left`:"time up, finish anyway"}}
+setInterval(tick,1000);
+const run=i=>{const x=area(V.a).inc[V.inc.i][2][i];V.inc.log.push("> "+x[0]+"\n"+x[1])};
+const curKey=()=>V.a+"-l"+V.lab;
+const keep=()=>{if(V.lab!==null&&$("out")){const p=S.proof[curKey()]||={};if(p.out!==$("out").value){p.out=$("out").value}p.why=$("why").value;save()}};
+document.addEventListener("input",e=>{if(["out","why"].includes(e.target.id)){const p=S.proof[curKey()]||={};p[e.target.id]=e.target.value;if(e.target.id=="out")p.ok=false;save()}});
+document.addEventListener("keydown",e=>{if(e.target.id!="cmd"||e.key!="Enter")return;const v=e.target.value.trim().toLowerCase();if(!v)return;
+ const i=area(V.a).inc[V.inc.i][2].findIndex(x=>x[0].toLowerCase().includes(v)||v.includes(x[0].toLowerCase()));
+ if(i>=0)run(i);else V.inc.log.push("> "+v+"\nNot needed here. Try one of the checks below.");draw();$("cmd").focus()});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;keep();V.msg="";
+ if(d.tab){V.tab=d.tab;V.inc=null;V.lab=null;scrollTo(0,0)}
+ else if(d.go){V.tab="practise";V.inc=null}
+ else if(d.area){V.a=d.area}
+ else if(d.back){V.inc=null;V.lab=null}
+ else if(d.inc){const[a,i]=d.inc.split(":");startInc(a,+i);scrollTo(0,0)}
+ else if(d.lab){const[a,i]=d.lab.split(":");V.tab="labs";V.a=a;V.lab=+i;scrollTo(0,0)}
+ else if(d.run){run(+d.run)}
+ else if(d.cause){V.inc.pick=+d.cause;if(V.inc.pick===area(V.a).inc[V.inc.i][4]){S.done[V.a+"-i"+V.inc.i]=true;save()}}
+ else if(d.ans!==undefined){if(V.picked!==null)return;V.picked=d.ans;V.n++;const q=V.q;
+  if(!q.why){S.miss=S.miss.filter(x=>x!==q.t);if(d.ans!==q.a)S.miss.push(q.t)}
+  const day=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();if(S.last!==day){S.streak=S.last===y?S.streak+1:1;S.last=day}save()}
+ else if(d.nextq){newQ()}
+ else if(d.check){const p=S.proof[curKey()]||={};p.ok=LABS[V.a][V.lab][1].test(p.out||"");if(!p.ok)V.msg="That does not show the expected result yet.";save()}
+ else if(d.model){(S.proof[curKey()]||={}).seen=true;save()}
+ else if(d.mine){const p=S.proof[curKey()];if(p.ok&&(p.why||"").trim().length>20){S.done[curKey()]=true;save()}else V.msg="Pass the output check and write your explanation first."}
+ else if(d.advert){S.advert=$("advert").value;save()}
+ else if(d.copy){const list=[...document.querySelector(".card ul").children].map(x=>x.textContent).join("\n");navigator.clipboard?.writeText(list).then(()=>{V.msg="Copied.";draw()},()=>{})}
+ else if(d.load){try{const p=JSON.parse($("code").value);if(!p.done)throw 0;S=fill(p);save()}catch(x){alert("That code is not valid. Paste the whole thing.")}}
+ draw()});
+draw();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
