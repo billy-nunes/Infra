@@ -1,11 +1,11 @@
 {
- "name": "Infrastructure roadmap trainer",
+ "name": "Infra trainer",
  "short_name": "Infra",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0f171b",
- "theme_color": "#0b6e82",
+ "background_color": "#f7f7f5",
+ "theme_color": "#f7f7f5",
  "icons": [
   {
    "src": "icon-192.png",
